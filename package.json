@@ -1,0 +1,19 @@
+{
+  "name": "nepchat",
+  "version": "1.0.0",
+  "description": "NepChat - WhatsApp jaisa real-time chat app Nepal ke liye",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["chat", "nepal", "whatsapp", "socket.io", "realtime"],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "better-sqlite3": "^11.3.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

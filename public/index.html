@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NepChat 🇳🇵 - Nepal ka Apna Chat App</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-circle">💬</div>
+      <h1>NepChat</h1>
+      <p class="tagline">🇳🇵 नेपालको आफ्नै Chat App</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="tabLogin" class="tab active" onclick="switchTab('login')">Login</button>
+      <button id="tabRegister" class="tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <form id="loginForm" class="auth-form">
+      <div class="input-group">
+        <span class="prefix">+977</span>
+        <input type="tel" id="loginPhone" placeholder="98XXXXXXXX" maxlength="10" required>
+      </div>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button type="submit" class="btn-primary">Login गर्नुहोस्</button>
+    </form>
+
+    <form id="registerForm" class="auth-form hidden">
+      <input type="text" id="regName" placeholder="तपाईंको नाम (Your Name)" required>
+      <div class="input-group">
+        <span class="prefix">+977</span>
+        <input type="tel" id="regPhone" placeholder="98XXXXXXXX" maxlength="10" required>
+      </div>
+      <input type="password" id="regPassword" placeholder="Password (min 4)" required>
+      <button type="submit" class="btn-primary">Account बनाउनुहोस्</button>
+    </form>
+
+    <p id="authError" class="auth-error"></p>
+    <p class="auth-footer">End-to-end simple & secure • Made for Nepal 🏔️</p>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="app hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <header class="sidebar-header">
+      <div class="me-avatar" id="meAvatar" onclick="openProfile()">😀</div>
+      <div class="sidebar-title">NepChat</div>
+      <div class="sidebar-actions">
+        <button class="icon-btn" title="New Group" onclick="openNewGroup()">👥</button>
+        <button class="icon-btn" title="New Chat" onclick="openNewChat()">✏️</button>
+        <button class="icon-btn" title="Logout" onclick="logout()">🚪</button>
+      </div>
+    </header>
+
+    <div class="search-bar">
+      <input type="text" id="chatSearch" placeholder="🔍 Search or start new chat">
+    </div>
+
+    <div class="chat-list" id="chatList">
+      <div class="empty-state">
+        <p>अहिलेसम्म कुनै chat छैन</p>
+        <p class="sub">✏️ बटन थिचेर नयाँ chat सुरु गर्नुहोस्</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Chat Panel -->
+  <main class="chat-panel" id="chatPanel">
+    <div class="chat-welcome" id="chatWelcome">
+      <div class="welcome-icon">🏔️</div>
+      <h2>NepChat मा स्वागत छ!</h2>
+      <p>बायाँबाट chat छान्नुहोस् वा नयाँ chat सुरु गर्नुहोस्</p>
+      <p class="flag">🇳🇵 Made with ❤️ for Nepal</p>
+    </div>
+
+    <div class="chat-view hidden" id="chatView">
+      <header class="chat-header">
+        <button class="icon-btn back-btn" onclick="closeChat()">←</button>
+        <div class="chat-avatar" id="chatAvatar">👤</div>
+        <div class="chat-info">
+          <div class="chat-name" id="chatName"></div>
+          <div class="chat-status" id="chatStatus"></div>
+        </div>
+        <button class="icon-btn" id="groupInfoBtn" onclick="showGroupMembers()" style="display:none">ℹ️</button>
+      </header>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="typing-indicator hidden" id="typingIndicator"></div>
+
+      <footer class="composer">
+        <label class="icon-btn attach-btn" title="Photo bhejein">
+          📎<input type="file" id="fileInput" accept="image/*" hidden>
+        </label>
+        <input type="text" id="msgInput" placeholder="Message लेख्नुहोस्..." autocomplete="off">
+        <button class="send-btn" id="sendBtn">➤</button>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="closeModals(event)">
+  <!-- New Chat -->
+  <div class="modal hidden" id="newChatModal">
+    <h3>नयाँ Chat 💬</h3>
+    <input type="text" id="userSearch" placeholder="🔍 Naam ya number khojein">
+    <div class="user-list" id="userList"></div>
+  </div>
+
+  <!-- New Group -->
+  <div class="modal hidden" id="newGroupModal">
+    <h3>नयाँ Group 👥</h3>
+    <input type="text" id="groupName" placeholder="Group ko naam">
+    <p class="modal-sub">Members chunein:</p>
+    <div class="user-list" id="groupUserList"></div>
+    <button class="btn-primary" onclick="createGroup()">Group बनाउनुहोस्</button>
+  </div>
+
+  <!-- Profile -->
+  <div class="modal hidden" id="profileModal">
+    <h3>मेरो Profile 😀</h3>
+    <input type="text" id="profileName" placeholder="Naam">
+    <input type="text" id="profileAbout" placeholder="About">
+    <button class="btn-primary" onclick="saveProfile()">Save गर्नुहोस्</button>
+  </div>
+
+  <!-- Group Members -->
+  <div class="modal hidden" id="membersModal">
+    <h3>Group Members 👥</h3>
+    <div class="user-list" id="membersList"></div>
+  </div>
+</div>
+
+<!-- Image viewer -->
+<div class="img-viewer hidden" id="imgViewer" onclick="this.classList.add('hidden')">
+  <img id="imgViewerImg" src="" alt="">
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
