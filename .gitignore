@@ -1,0 +1,6 @@
+node_modules/
+nepchat.db
+nepchat.db-*
+*.log
+supervisord.pid
+supervisor.sock

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NepChat 🇳🇵 - नेपालको आफ्नै Chat App</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-mountains"></div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-circle">🏔️</div>
+      <h1>NepChat</h1>
+      <p class="tagline">🇳🇵 नेपालको आफ्नै Chat App</p>
+      <p class="greeting-banner" id="greetingBanner">नमस्ते! 🙏</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="tabLogin" class="tab active" onclick="switchTab('login')">Login</button>
+      <button id="tabRegister" class="tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <form id="loginForm" class="auth-form">
+      <div class="input-group">
+        <span class="prefix">🇳🇵 +977</span>
+        <input type="tel" id="loginPhone" placeholder="98XXXXXXXX" maxlength="10" required>
+      </div>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button type="submit" class="btn-primary">Login गर्नुहोस् 🙏</button>
+    </form>
+
+    <!-- REGISTER: Step 1 = phone, Step 2 = OTP + details -->
+    <form id="registerForm" class="auth-form hidden">
+      <div id="regStep1">
+        <div class="input-group">
+          <span class="prefix">🇳🇵 +977</span>
+          <input type="tel" id="regPhone" placeholder="98XXXXXXXX" maxlength="10">
+        </div>
+        <button type="button" class="btn-primary" onclick="sendOtp()">OTP पठाउनुहोस् 📱</button>
+      </div>
+      <div id="regStep2" class="hidden">
+        <div class="otp-info" id="otpInfo"></div>
+        <input type="tel" id="regOtp" placeholder="6-अंक OTP" maxlength="6" class="otp-input">
+        <input type="text" id="regName" placeholder="तपाईंको नाम (Your Name)">
+        <input type="password" id="regPassword" placeholder="Password (min 4)">
+        <button type="submit" class="btn-primary">Account बनाउनुहोस् ✅</button>
+        <button type="button" class="btn-link" onclick="backToStep1()">← नम्बर परिवर्तन गर्नुहोस्</button>
+      </div>
+    </form>
+
+    <p id="authError" class="auth-error"></p>
+    <p class="auth-footer">सगरमाथादेखि तराईसम्म — सबैको लागि 🏔️🌾</p>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="app hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <header class="sidebar-header">
+      <div class="me-avatar" id="meAvatar" onclick="openProfile()">😀</div>
+      <div class="sidebar-title">NepChat <span class="flag-sm">🇳🇵</span></div>
+      <div class="sidebar-actions">
+        <button class="icon-btn" title="नयाँ Group" onclick="openNewGroup()">👥</button>
+        <button class="icon-btn" title="नयाँ Chat" onclick="openNewChat()">✏️</button>
+        <button class="icon-btn" title="Settings" onclick="openSettings()">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Festival banner (Nepal culture) -->
+    <div class="festival-banner" id="festivalBanner"></div>
+
+    <!-- Tabs: Chats | Stories | Calls -->
+    <nav class="main-tabs">
+      <button class="main-tab active" id="mtChats" onclick="switchMainTab('chats')">💬 Chats</button>
+      <button class="main-tab" id="mtStories" onclick="switchMainTab('stories')">📸 Stories</button>
+      <button class="main-tab" id="mtCalls" onclick="switchMainTab('calls')">📞 Calls</button>
+    </nav>
+
+    <!-- CHATS TAB -->
+    <div id="tabChatsPane">
+      <div class="search-bar">
+        <input type="text" id="chatSearch" placeholder="🔍 खोज्नुहोस्...">
+      </div>
+      <div class="chat-list" id="chatList"></div>
+      <button class="hidden-chats-btn hidden" id="hiddenChatsBtn" onclick="toggleHiddenChats()">🔒 लुकाइएका chats हेर्नुहोस्</button>
+    </div>
+
+    <!-- STORIES TAB -->
+    <div id="tabStoriesPane" class="hidden">
+      <div class="story-list" id="storyList"></div>
+    </div>
+
+    <!-- CALLS TAB -->
+    <div id="tabCallsPane" class="hidden">
+      <div class="call-list" id="callList"></div>
+    </div>
+  </aside>
+
+  <!-- Chat Panel -->
+  <main class="chat-panel" id="chatPanel">
+    <div class="chat-welcome" id="chatWelcome">
+      <div class="welcome-icon">🏔️</div>
+      <h2>NepChat मा स्वागत छ!</h2>
+      <p id="welcomeGreeting">नमस्ते! 🙏</p>
+      <div class="culture-strip">
+        <span title="Sagarmatha">🏔️</span><span title="Pagoda">🛕</span><span title="Danfe">🦚</span>
+        <span title="Rhododendron">🌺</span><span title="Momo">🥟</span><span title="Khukuri">🗡️</span>
+      </div>
+      <p class="flag">🇳🇵 सगरमाथाको देशबाट, माया सहित</p>
+    </div>
+
+    <div class="chat-view hidden" id="chatView">
+      <header class="chat-header">
+        <button class="icon-btn back-btn" onclick="closeChat()">←</button>
+        <div class="chat-avatar" id="chatAvatar" onclick="showPeerProfile()">👤</div>
+        <div class="chat-info" onclick="showPeerProfile()">
+          <div class="chat-name" id="chatName"></div>
+          <div class="chat-status" id="chatStatus"></div>
+        </div>
+        <button class="icon-btn call-action" id="audioCallBtn" title="Audio Call" onclick="startCall('audio')">📞</button>
+        <button class="icon-btn call-action" id="videoCallBtn" title="Video Call" onclick="startCall('video')">📹</button>
+        <button class="icon-btn" id="chatMenuBtn" title="Options" onclick="toggleChatMenu(event)">⋮</button>
+        <div class="chat-menu hidden" id="chatMenu">
+          <button onclick="toggleHideChat()" id="menuHide">🙈 Chat लुकाउनुहोस्</button>
+          <button onclick="openPinSetup()" id="menuLock">🔒 Chat lock गर्नुहोस्</button>
+          <button onclick="showGroupMembers()" id="menuMembers" style="display:none">👥 Members हेर्नुहोस्</button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages"></div>
+      <div class="typing-indicator hidden" id="typingIndicator"></div>
+
+      <footer class="composer">
+        <button class="icon-btn" id="stickerBtn" title="नेपाली Stickers" onclick="toggleStickers()">🦚</button>
+        <label class="icon-btn attach-btn" title="Photo पठाउनुहोस्">
+          📎<input type="file" id="fileInput" accept="image/*" hidden>
+        </label>
+        <input type="text" id="msgInput" placeholder="सन्देश लेख्नुहोस्..." autocomplete="off">
+        <button class="send-btn" id="sendBtn">➤</button>
+      </footer>
+      <div class="sticker-tray hidden" id="stickerTray"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ CALL OVERLAY ============ -->
+<div class="call-overlay hidden" id="callOverlay">
+  <div class="call-bg-mountains"></div>
+  <video id="remoteVideo" autoplay playsinline class="hidden"></video>
+  <video id="localVideo" autoplay playsinline muted class="hidden"></video>
+  <div class="call-info-center" id="callInfoCenter">
+    <div class="call-avatar" id="callAvatar">👤</div>
+    <div class="call-name" id="callName"></div>
+    <div class="call-state" id="callState"></div>
+    <div class="call-timer hidden" id="callTimer">00:00</div>
+  </div>
+  <div class="call-controls" id="callControls">
+    <button class="call-btn accept hidden" id="btnAccept" onclick="acceptCall()">📞</button>
+    <button class="call-btn mute" id="btnMute" onclick="toggleMute()">🎤</button>
+    <button class="call-btn camera hidden" id="btnCamera" onclick="toggleCamera()">📹</button>
+    <button class="call-btn end" id="btnEnd" onclick="endCall()">📵</button>
+  </div>
+</div>
+
+<!-- ============ STORY VIEWER ============ -->
+<div class="story-viewer hidden" id="storyViewer">
+  <div class="story-progress" id="storyProgress"></div>
+  <div class="story-header">
+    <div class="avatar" id="storyUserAvatar">👤</div>
+    <div>
+      <div class="story-user-name" id="storyUserName"></div>
+      <div class="story-time" id="storyTime"></div>
+    </div>
+    <button class="icon-btn" id="storyDeleteBtn" onclick="deleteCurrentStory()" style="display:none">🗑️</button>
+    <button class="icon-btn story-close" onclick="closeStoryViewer()">✕</button>
+  </div>
+  <div class="story-content" id="storyContent" onclick="nextStory(event)"></div>
+  <div class="story-views-bar hidden" id="storyViewsBar" onclick="showStoryViews()">👁️ <span id="storyViewCount">0</span></div>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="closeModals(event)">
+  <!-- New Chat -->
+  <div class="modal hidden" id="newChatModal">
+    <h3>नयाँ Chat 💬</h3>
+    <input type="text" id="userSearch" placeholder="🔍 नाम वा नम्बर खोज्नुहोस्">
+    <div class="user-list" id="userList"></div>
+  </div>
+
+  <!-- New Group -->
+  <div class="modal hidden" id="newGroupModal">
+    <h3>नयाँ Group 👥</h3>
+    <input type="text" id="groupName" placeholder="Group को नाम">
+    <p class="modal-sub">Members छान्नुहोस्:</p>
+    <div class="user-list" id="groupUserList"></div>
+    <button class="btn-primary" onclick="createGroup()">Group बनाउनुहोस्</button>
+  </div>
+
+  <!-- My Profile -->
+  <div class="modal hidden" id="profileModal">
+    <h3>मेरो Profile 🪪</h3>
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar" id="profileAvatarPreview">😀</div>
+      <label class="btn-small">📷 Photo राख्नुहोस्<input type="file" id="avatarInput" accept="image/*" hidden></label>
+    </div>
+    <label class="field-label">नाम</label>
+    <input type="text" id="profileName" placeholder="नाम">
+    <label class="field-label">About</label>
+    <input type="text" id="profileAbout" placeholder="About">
+    <div class="profile-phone" id="profilePhone"></div>
+    <button class="btn-primary" onclick="saveProfile()">Save गर्नुहोस् ✅</button>
+    <button class="btn-danger" onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <!-- Peer Profile -->
+  <div class="modal hidden" id="peerProfileModal">
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar" id="peerAvatarBig">👤</div>
+    </div>
+    <h3 id="peerProfileName" style="text-align:center"></h3>
+    <p class="modal-sub" id="peerProfilePhone" style="text-align:center"></p>
+    <p class="peer-about" id="peerProfileAbout"></p>
+  </div>
+
+  <!-- Settings / Privacy Controls -->
+  <div class="modal hidden" id="settingsModal">
+    <h3>Settings ⚙️ (नियन्त्रण)</h3>
+    <div class="setting-row"><span>🟢 Last Seen देखाउने</span><label class="switch"><input type="checkbox" id="setLastSeen" checked onchange="saveSettings()"><span class="slider"></span></label></div>
+    <div class="setting-row"><span>✓✓ Read Receipts</span><label class="switch"><input type="checkbox" id="setReadReceipts" checked onchange="saveSettings()"><span class="slider"></span></label></div>
+    <div class="setting-row"><span>🔔 Notification आवाज</span><label class="switch"><input type="checkbox" id="setSound" checked onchange="saveSettings()"><span class="slider"></span></label></div>
+    <div class="setting-row"><span>📞 सबैबाट Call आउन दिने</span><label class="switch"><input type="checkbox" id="setCalls" checked onchange="saveSettings()"><span class="slider"></span></label></div>
+    <div class="setting-row"><span>📸 मेरो Story सबैले देख्ने</span><label class="switch"><input type="checkbox" id="setStories" checked onchange="saveSettings()"><span class="slider"></span></label></div>
+    <p class="modal-sub" style="margin-top:12px">🇳🇵 नेपाली मिति: <span id="nepaliDate"></span></p>
+  </div>
+
+  <!-- PIN Setup (lock chat) -->
+  <div class="modal hidden" id="pinSetupModal">
+    <h3>🔒 Chat Lock गर्नुहोस्</h3>
+    <p class="modal-sub">४-अंकको PIN राख्नुहोस्। PIN बिना यो chat खुल्दैन।</p>
+    <input type="password" id="pinSetupInput" placeholder="••••" maxlength="4" class="pin-input" inputmode="numeric">
+    <button class="btn-primary" onclick="savePin()">PIN Set गर्नुहोस् 🔒</button>
+    <button class="btn-danger hidden" id="removePinBtn" onclick="removePin()">🔓 Lock हटाउनुहोस्</button>
+  </div>
+
+  <!-- PIN Entry (unlock chat) -->
+  <div class="modal hidden" id="pinEntryModal">
+    <h3>🔒 यो Chat Lock छ</h3>
+    <p class="modal-sub">खोल्नको लागि PIN हाल्नुहोस्</p>
+    <input type="password" id="pinEntryInput" placeholder="••••" maxlength="4" class="pin-input" inputmode="numeric">
+    <p class="auth-error" id="pinError"></p>
+    <button class="btn-primary" onclick="verifyPin()">खोल्नुहोस् 🔓</button>
+  </div>
+
+  <!-- Add Story -->
+  <div class="modal hidden" id="addStoryModal">
+    <h3>📸 नयाँ Story</h3>
+    <div class="story-type-tabs">
+      <button class="tab active" id="stPhoto" onclick="storyType('photo')">📷 Photo</button>
+      <button class="tab" id="stText" onclick="storyType('text')">✍️ Text</button>
+    </div>
+    <div id="storyPhotoPane">
+      <label class="story-upload-box">📷 Photo छान्नुहोस्<input type="file" id="storyFileInput" accept="image/*" hidden></label>
+      <img id="storyPreview" class="hidden" alt="">
+    </div>
+    <div id="storyTextPane" class="hidden">
+      <textarea id="storyTextInput" placeholder="के छ मनमा? लेख्नुहोस्..." maxlength="200"></textarea>
+      <div class="bg-picker" id="bgPicker"></div>
+    </div>
+    <button class="btn-primary" onclick="postStory()">Story राख्नुहोस् 🚀</button>
+  </div>
+
+  <!-- Story views list -->
+  <div class="modal hidden" id="storyViewsModal">
+    <h3>👁️ कसले हेर्यो</h3>
+    <div class="user-list" id="storyViewsList"></div>
+  </div>
+
+  <!-- Group Members -->
+  <div class="modal hidden" id="membersModal">
+    <h3>Group Members 👥</h3>
+    <div class="user-list" id="membersList"></div>
+  </div>
+</div>
+
+<!-- Image viewer -->
+<div class="img-viewer hidden" id="imgViewer" onclick="this.classList.add('hidden')">
+  <img id="imgViewerImg" src="" alt="">
+</div>
+
+<audio id="ringtone" loop></audio>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
